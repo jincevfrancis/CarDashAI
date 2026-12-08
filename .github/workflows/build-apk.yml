@@ -28,17 +28,27 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Prepare Release Keystore
+        run: |
+          if [ -n "${{ secrets.KEYSTORE_BASE64 }}" ]; then
+            echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > app/release.keystore
+          else
+            keytool -genkey -v -keystore app/release.keystore -alias cardash_release -keyalg RSA -keysize 2048 -validity 10000 -storepass CarDash2026! -keypass CarDash2026! -dname "CN=CarDash AI, OU=Mobile, O=JinceVFrancis, L=Kerala, ST=Kerala, C=IN"
+          fi
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.11.1'
 
-      - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+      - name: Build Store Release APK and AAB
+        run: gradle assembleRelease bundleRelease --no-daemon --stacktrace
 
-      - name: Upload APK Artifact
+      - name: Upload Store Release APK and AAB
         uses: actions/upload-artifact@v4
         with:
-          name: CarDashAI-Universal-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: CarDashAI-Store-Release
+          path: |
+            app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/bundle/release/app-release.aab
           retention-days: 30

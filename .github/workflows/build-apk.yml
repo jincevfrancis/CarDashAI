@@ -33,7 +33,7 @@ jobs:
           if [ -n "${{ secrets.KEYSTORE_BASE64 }}" ]; then
             echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > app/release.keystore
           else
-            keytool -genkey -v -keystore app/release.keystore -alias cardash_release -keyalg RSA -keysize 2048 -validity 10000 -storepass CarDash2026! -keypass CarDash2026! -dname "CN=CarDash AI, OU=Mobile, O=JinceVFrancis, L=Kerala, ST=Kerala, C=IN"
+            keytool -genkey -v -keystore app/release.keystore -alias cardash_release -keyalg RSA -keysize 2048 -validity 10000 -storepass ${{ secrets.KEYSTORE_PASSWORD }} -keypass ${{ secrets.KEY_PASSWORD }} -dname "CN=CarDash AI, OU=Mobile, O=JinceVFrancis, L=Kerala, ST=Kerala, C=IN"
           fi
 
       - name: Setup Gradle
